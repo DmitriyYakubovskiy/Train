@@ -20,8 +20,7 @@ public class OrderRepository : IOrderRepository
 
         try
         {
-            var orderItemsDict = entity.OrderItems.ToDictionary(x => x.ItemId);
-            var items = await _dbContext.Items.Where(i => (entity.OrderItems.Select(x => x.ItemId).ToList()).Contains(i.Id)).ToListAsync();
+            var orderItemsDict = entity.OrderItems.OrderBy(x=>x.ItemId).ToDictionary(x => x.ItemId);
 
             foreach (var oi in entity.OrderItems)
             {
