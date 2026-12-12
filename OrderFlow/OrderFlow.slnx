@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="OrderFlow.DataAccess/OrderFlow.DataAccess.csproj" />
+  <Project Path="OrderFlow.Tests/OrderFlow.Tests.csproj" />
+  <Project Path="OrderFlow/OrderFlow.Api.csproj" />
+</Solution>

@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="DotNetLab.Tests/DotNetLab.Tests.csproj" Id="9e17bef6-de90-44ed-92c9-69819f27e721" />
+  <Project Path="DotNetLab/DotNetLab.csproj" />
+</Solution>

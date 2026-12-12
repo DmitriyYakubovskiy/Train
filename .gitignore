@@ -1,0 +1,13 @@
+# Visual Studio and local user settings
+.vs/
+*.user
+*.suo
+
+# .NET build and test output
+[Bb]in/
+[Oo]bj/
+TestResults/
+
+# Local PostgreSQL connection strings
+/OrderFlow/OrderFlow/appsettings.json
+/OrderFlow/OrderFlow.DataAccess/appsettings.json
