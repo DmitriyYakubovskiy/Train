@@ -81,7 +81,7 @@ public class OrderRepositoryTests : IAsyncLifetime
         var order = new OrderEntity()
         {
             UserId = Guid.NewGuid(),
-            OrderItems = {oi1, oi2}
+            OrderItems = {oi2, oi1}
         };
 
         var repo = new OrderRepository(_dbContextWork);
@@ -91,8 +91,8 @@ public class OrderRepositoryTests : IAsyncLifetime
         Assert.Equal(item2.Id, ex.ItemId);
         Assert.Equal(0, ex.Available);
         Assert.Equal(1, ex.Requested);
-        Assert.Equal(1, await _dbContextTest.Items.Where(x => x.Id == Guid.Parse("00000000-0000-0000-0000-000000000001")).Select(x=>(int?)x.StockQuantity).FirstOrDefaultAsync() ?? -1);
-        Assert.Equal(0, await _dbContextTest.Items.Where(x => x.Id == Guid.Parse("00000000-0000-0000-0000-000000000002")).Select(x => (int?)x.StockQuantity).FirstOrDefaultAsync() ?? -1);
+        Assert.Equal(1, await _dbContextTest.Items.Where(x => x.Id == item1.Id).Select(x=>(int?)x.StockQuantity).FirstOrDefaultAsync() ?? -1);
+        Assert.Equal(0, await _dbContextTest.Items.Where(x => x.Id == item2.Id).Select(x => (int?)x.StockQuantity).FirstOrDefaultAsync() ?? -1);
         Assert.Equal(0, await _dbContextTest.Orders.CountAsync());
         Assert.Equal(0, await _dbContextTest.OrderItems.CountAsync());
     }
