@@ -8,20 +8,28 @@ public static class LongestSegmentWithAtMostKDistinct
         if (values.Length == 0) return 0;
 
         var dict = new Dictionary<int, int>();
-        var start = 0;
+        var left = 0;
         var maxCnt = -1;
 
         for(int i = 0; i < values.Length; i++)
         {
-            if(dict.Keys.Count >= k && !dict.TryGetValue(values[i], out var val))
+            while (dict.Keys.Count >= k && !dict.TryGetValue(values[i], out var val1))
             {
-                var key = dict.Keys.Where(x => dict[x] == dict.Values.Min()).FirstOrDefault();
-                start = dict[key] + 1;
-                dict.Remove(key);
+                dict[values[left]] -= 1;
+                if (dict[values[left]] <= 0)
+                {
+                    dict.Remove(values[left]);
+                }
+                left += 1;
             }
 
-            dict[values[i]] = i;
-            maxCnt = Math.Max(maxCnt, i + 1 - start);
+            if (!dict.TryGetValue(values[i], out var val2))
+            {
+                dict[values[i]] = 0;
+            }
+
+            dict[values[i]] += 1;
+            maxCnt = Math.Max(maxCnt, i + 1 - left);
         }
 
         return maxCnt;
