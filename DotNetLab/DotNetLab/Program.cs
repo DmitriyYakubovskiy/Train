@@ -1,4 +1,3 @@
-﻿using DotNetLab.Algorithms.Day004.LongestSubstring;
-using DotNetLab.Linq;
+﻿using DotNetLab.Algorithms.Day009.LongestSegmentWithAtMostKDistinct;
 
-LongestSubstring longestSubstring = new LongestSubstring();
+Console.WriteLine(LongestSegmentWithAtMostKDistinct.Execute(new int[] { 5, 1, 1, 1, 1, 1 }, 1));
