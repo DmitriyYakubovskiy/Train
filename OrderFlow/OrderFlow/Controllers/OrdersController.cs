@@ -48,10 +48,6 @@ public class OrdersController : Controller
         {
             return Conflict(new { message = ex.Message, itemId = ex.ItemId, available = ex.Available, requested = ex.Requested });
         }
-        catch (Exception ex)
-        {
-            return BadRequest(new { message = ex.Message });
-        }
     }
 
     [HttpGet("{id}")]

@@ -22,24 +22,9 @@ public class ItemRepository : IItemRepository
         return entity.Id;
     }
 
-    public async Task<Dictionary<Guid, decimal>> CheckItemsAsync(List<ItemQuantity> itemQuantities)
+    public async Task<Dictionary<Guid, decimal>> GetPricesByIdsAsync(List<ItemQuantity> itemQuantities)
     {
-        if (itemQuantities.Count == 0) throw new EmptyOrderItemsException();
-
-        foreach (var item in itemQuantities)
-        {
-            if (item.Quantity <= 0) throw new InvalidItemQuantityException(item.ItemId, item.Quantity);
-        }
-
         var dictStocks = await _dbContext.Items.Where(x => itemQuantities.Select(x => x.ItemId).Contains(x.Id)).Select(x => new { Id = x.Id, StockQuantity = x.StockQuantity, Price = x.Price}).ToDictionaryAsync(x=>x.Id);
-        var seen = new HashSet<Guid>();
-
-        foreach(var item in itemQuantities)
-        {
-            if (!dictStocks.TryGetValue(item.ItemId, out var val)) throw new UnknownItemException(item.ItemId);
-            if (!seen.Add(item.ItemId)) throw new DuplicateOrderItemException(item.ItemId);
-            if (item.Quantity > val.StockQuantity) throw new InsufficientStockException(item.ItemId, val.StockQuantity, item.Quantity);
-        }
 
         return dictStocks.ToDictionary(x=>x.Key, x => x.Value.Price);
     }

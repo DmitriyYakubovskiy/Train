@@ -1,6 +1,7 @@
 ﻿using OrderFlow.Api.Controllers;
 using OrderFlow.Api.Models;
 using OrderFlow.DataAccess.Entities;
+using OrderFlow.DataAccess.Exceptions;
 using OrderFlow.DataAccess.Repositories;
 
 namespace OrderFlow.Api.Services;
@@ -22,7 +23,26 @@ public class OrderService : IOrderService
     {
         try
         {
-            var dictPrices = await _itemRepository.CheckItemsAsync(orderItems.Select(x => new ItemQuantity(x.ItemId, x.Quantity)).ToList());
+            if (orderItems.Count == 0) throw new EmptyOrderItemsException();
+
+            foreach (var item in orderItems)
+            {
+                if (item.Quantity <= 0) throw new InvalidItemQuantityException(item.ItemId, item.Quantity);
+            }
+
+            var seen = new HashSet<Guid>();
+
+            foreach (var item in orderItems)
+            {
+                if (!seen.Add(item.ItemId)) throw new DuplicateOrderItemException(item.ItemId);
+            }
+
+            var dictPrices = await _itemRepository.GetPricesByIdsAsync(orderItems.Select(x => new ItemQuantity(x.ItemId, x.Quantity)).ToList());
+
+            foreach (var item in orderItems)
+            {
+                if (!dictPrices.TryGetValue(item.ItemId, out var val)) throw new UnknownItemException(item.ItemId);
+            }
 
             var entity = new OrderEntity()
             {
