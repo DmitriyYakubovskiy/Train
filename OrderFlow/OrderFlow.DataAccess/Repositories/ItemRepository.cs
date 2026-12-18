@@ -22,9 +22,9 @@ public class ItemRepository : IItemRepository
         return entity.Id;
     }
 
-    public async Task<Dictionary<Guid, decimal>> GetPricesByIdsAsync(List<ItemQuantity> itemQuantities)
+    public async Task<Dictionary<Guid, decimal>> GetPricesByIdsAsync(List<Guid> ids)
     {
-        var dictStocks = await _dbContext.Items.Where(x => itemQuantities.Select(x => x.ItemId).Contains(x.Id)).Select(x => new { Id = x.Id, StockQuantity = x.StockQuantity, Price = x.Price}).ToDictionaryAsync(x=>x.Id);
+        var dictStocks = await _dbContext.Items.Where(x => ids.Contains(x.Id)).Select(x => new { Id = x.Id, StockQuantity = x.StockQuantity, Price = x.Price}).ToDictionaryAsync(x=>x.Id);
 
         return dictStocks.ToDictionary(x=>x.Key, x => x.Value.Price);
     }
@@ -38,5 +38,3 @@ public class ItemRepository : IItemRepository
         return await _dbContext.Items.FindAsync(id);
     }
 }
-
-public sealed record ItemQuantity(Guid ItemId, int Quantity);
