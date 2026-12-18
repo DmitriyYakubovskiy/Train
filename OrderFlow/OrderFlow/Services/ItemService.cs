@@ -6,9 +6,9 @@ namespace OrderFlow.Api.Services;
 
 public class ItemService : IService<ItemModel>
 {
-    private readonly IRepository<ItemEntity> _itemRepository;
+    private readonly IItemRepository _itemRepository;
 
-    public ItemService(IRepository<ItemEntity> itemRepository)
+    public ItemService(IItemRepository itemRepository)
     {
         _itemRepository = itemRepository;
     }

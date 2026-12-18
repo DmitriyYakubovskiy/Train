@@ -30,12 +30,12 @@ public class Startup
             options.UseCaseSensitivePaths = true; // учитывать регистр в путях
         });
 
-        services.AddScoped<IService<OrderModel>, OrderService>();
+        services.AddScoped<IOrderService, OrderService>();
         services.AddScoped<IService<ItemModel>, ItemService>();
         services.AddScoped<IOrderItemService, OrderItemService>();
-        services.AddScoped<IOrderItemRepositroy, OrderItemRepository>();
+        services.AddScoped<IOrderItemRepository, OrderItemRepository>();
         services.AddScoped<IOrderRepository, OrderRepository>();
-        services.AddScoped<IRepository<ItemEntity>, ItemRepository>();
+        services.AddScoped<IItemRepository, ItemRepository>();
 
         services.AddSwaggerGen();
         services.AddHttpContextAccessor();

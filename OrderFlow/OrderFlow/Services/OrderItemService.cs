@@ -7,10 +7,10 @@ namespace OrderFlow.Api.Services;
 
 public class OrderItemService : IOrderItemService
 {
-    private readonly IOrderItemRepositroy _orderItemRepository;
+    private readonly IOrderItemRepository _orderItemRepository;
     private readonly IOrderRepository _orderRepository;
 
-    public OrderItemService(IOrderItemRepositroy itemRepository, IOrderRepository orderRepository)
+    public OrderItemService(IOrderItemRepository itemRepository, IOrderRepository orderRepository)
     {
         _orderItemRepository = itemRepository;
         _orderRepository = orderRepository;

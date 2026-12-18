@@ -16,7 +16,12 @@ public interface IOrderRepository : IRepository<OrderEntity>
     public Task<decimal?> GetTotalSumAsync(Guid id);
 }
 
-public interface IOrderItemRepositroy : IRepository<OrderItemEntity>
+public interface IOrderItemRepository : IRepository<OrderItemEntity>
 {
     public Task<IList<Guid>> CreateAllAsync(IList<OrderItemEntity> orderItems);
+}
+
+public interface IItemRepository : IRepository<ItemEntity>
+{
+    public Task<Dictionary<Guid, decimal>> CheckItemsAsync(List<ItemQuantity> itemQuantities);
 }

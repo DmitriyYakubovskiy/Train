@@ -4,7 +4,7 @@ using OrderFlow.DataAccess.Entities;
 
 namespace OrderFlow.DataAccess.Repositories;
 
-public class OrderItemRepository : IOrderItemRepositroy
+public class OrderItemRepository : IOrderItemRepository
 {
     private readonly ApplicationDbContext _dbContext;
 

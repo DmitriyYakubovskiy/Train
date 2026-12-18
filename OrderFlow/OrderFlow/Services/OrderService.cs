@@ -1,32 +1,36 @@
-﻿using OrderFlow.Api.Models;
+﻿using OrderFlow.Api.Controllers;
+using OrderFlow.Api.Models;
 using OrderFlow.DataAccess.Entities;
-using OrderFlow.DataAccess.Enums;
 using OrderFlow.DataAccess.Repositories;
 
 namespace OrderFlow.Api.Services;
 
-public class OrderService : IService<OrderModel>
+public class OrderService : IOrderService
 {
     private readonly IOrderRepository _orderRepository;
     private readonly IOrderItemService _orderItemService;
+    private readonly IItemRepository _itemRepository;
 
-    public OrderService(IOrderRepository orderRepository, IOrderItemService orderItemService)
+    public OrderService(IOrderRepository orderRepository, IOrderItemService orderItemService, IItemRepository itemRepository)
     {
         _orderRepository = orderRepository;
         _orderItemService = orderItemService;
+        _itemRepository = itemRepository;
     }
 
-    public async Task<Guid> CreateAsync(OrderModel model)
+    public async Task<Guid> CreateAsync(Guid UserId, List<CreateOrderItem> orderItems)
     {
         try
         {
+            var dictPrices = await _itemRepository.CheckItemsAsync(orderItems.Select(x => new ItemQuantity(x.ItemId, x.Quantity)).ToList());
+
             var entity = new OrderEntity()
             {
-                UserId = model.UserId,
-                OrderItems = model.OrderItems.Select(x => new OrderItemEntity
+                UserId = UserId,
+                OrderItems = orderItems.Select(x => new OrderItemEntity
                 {
                     Quantity = x.Quantity,
-                    Price = x.Price,
+                    Price = dictPrices[x.ItemId],
                     ItemId = x.ItemId
                 }).ToList()
             };
@@ -37,6 +41,11 @@ public class OrderService : IService<OrderModel>
         {
             throw;
         }
+    }
+
+    public async Task<Guid> CreateAsync(OrderModel model)
+    {
+        return await CreateAsync(model.UserId, model.OrderItems.Select(x => new CreateOrderItem() { ItemId = x.ItemId, Quantity = x.Quantity}).ToList());
     }
 
     public async Task<IList<OrderModel>> GetAllAsync()

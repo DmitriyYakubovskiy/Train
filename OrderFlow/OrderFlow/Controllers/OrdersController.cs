@@ -9,11 +9,11 @@ namespace OrderFlow.Api.Controllers;
 [Route("api/orders")]
 public class OrdersController : Controller
 {
-    private readonly IService<OrderModel> _orderService;
+    private readonly IOrderService _orderService;
     private readonly IOrderItemService _orderItemService;
     private readonly IService<ItemModel> _itemService;
 
-    public OrdersController(IService<OrderModel> orderService, IOrderItemService orderItemService, IService<ItemModel> itemService)
+    public OrdersController(IOrderService orderService, IOrderItemService orderItemService, IService<ItemModel> itemService)
     {
         _orderService = orderService;
         _orderItemService = orderItemService;
@@ -23,38 +23,34 @@ public class OrdersController : Controller
     [HttpPost]
     public async Task<IActionResult> Orders([FromBody] CreateOrderRequest request)
     {
-        if (request.Items.Count <= 0) return BadRequest();
-
-        Dictionary<Guid, decimal> prices = new Dictionary<Guid, decimal>();
-        foreach (var i in request.Items)
-        {
-            if (i.Quantity <= 0) return BadRequest();
-            var item = await _itemService.GetByIdAsync(i.ItemId);
-            if (item is null) return BadRequest();
-            else if (item.StockQuantity - i.Quantity < 0) return BadRequest();
-            else if (prices.TryGetValue(item.Id, out decimal value)) return BadRequest();
-            else prices[item.Id] = item.Price;
-        }
-
-        var order = new OrderModel()
-        {
-            UserId = request.UserId,
-            OrderItems = request.Items.Select(x => new OrderItemModel
-            {
-                Quantity = x.Quantity,
-                ItemId = x.ItemId,
-                Price = prices[x.ItemId]
-            }).ToList()
-        };
-
         try
         {
-            var id = await _orderService.CreateAsync(order);
+            var id = await _orderService.CreateAsync(request.UserId, request.Items);
             return Ok(id);
+        }
+        catch (EmptyOrderItemsException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+        catch (InvalidItemQuantityException ex)
+        {
+            return BadRequest(new { message = ex.Message, itemId = ex.ItemId, quantity = ex.Quantity });
+        }
+        catch (DuplicateOrderItemException ex)
+        {
+            return BadRequest(new { message = ex.Message, itemId = ex.ItemId });
+        }
+        catch (UnknownItemException ex)
+        {
+            return BadRequest(new { message = ex.Message, itemId = ex.ItemId });
         }
         catch (InsufficientStockException ex)
         {
-            return Conflict(new { message = ex.Message, itemId = ex.ItemId });
+            return Conflict(new { message = ex.Message, itemId = ex.ItemId, available = ex.Available, requested = ex.Requested });
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(new { message = ex.Message });
         }
     }
 
@@ -65,13 +61,13 @@ public class OrdersController : Controller
     }
 }
 
-public record CreateOrderRequest
+public sealed record CreateOrderRequest
 {
     public Guid UserId { get; init; }
     public List<CreateOrderItem> Items { get; init; } = new();
 }
 
-public record CreateOrderItem
+public sealed record CreateOrderItem
 {
     public Guid ItemId { get; init; }
     public int Quantity { get; init; }
