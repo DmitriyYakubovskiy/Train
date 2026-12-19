@@ -23,5 +23,5 @@ public interface IOrderItemRepository : IRepository<OrderItemEntity>
 
 public interface IItemRepository : IRepository<ItemEntity>
 {
-    public Task<Dictionary<Guid, decimal>> GetPricesByIdsAsync(List<ItemQuantity> itemQuantities);
+    public Task<Dictionary<Guid, decimal>> GetPricesByIdsAsync(List<Guid> ids);
 }

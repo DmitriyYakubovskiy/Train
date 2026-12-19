@@ -16,7 +16,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\OrderFlow.DataAccess\OrderFlow.DataAccess.csproj" />
+    <ProjectReference Include="..\OrderFlow\OrderFlow.Api.csproj" />
   </ItemGroup>
 
   <ItemGroup>

@@ -37,7 +37,7 @@ public class OrderService : IOrderService
                 if (!seen.Add(item.ItemId)) throw new DuplicateOrderItemException(item.ItemId);
             }
 
-            var dictPrices = await _itemRepository.GetPricesByIdsAsync(orderItems.Select(x => new ItemQuantity(x.ItemId, x.Quantity)).ToList());
+            var dictPrices = await _itemRepository.GetPricesByIdsAsync(orderItems.Select(x => x.ItemId).ToList());
 
             foreach (var item in orderItems)
             {
@@ -130,4 +130,15 @@ public class OrderService : IOrderService
             }).ToList()
         };
     }
+
+    public static (int Count, decimal Total) SummarizePaidOrders(IEnumerable<Order> orders)
+    {
+        var orderList = orders.Where(o => o.IsPaid == true).ToList();
+        int cnt = orderList.Count();
+        decimal sum = orderList.Sum(x=>x.Amount);
+
+        return (cnt, sum);
+    }
 }
+
+public record Order(decimal Amount, bool IsPaid);

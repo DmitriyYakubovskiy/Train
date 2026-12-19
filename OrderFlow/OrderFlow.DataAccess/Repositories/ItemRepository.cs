@@ -33,6 +33,7 @@ public class ItemRepository : IItemRepository
     {
         return await _dbContext.Items.ToListAsync();
     }
+
     public async Task<ItemEntity?> GetByIdAsync(Guid id)
     {
         return await _dbContext.Items.FindAsync(id);
