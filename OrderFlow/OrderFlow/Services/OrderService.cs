@@ -133,9 +133,14 @@ public class OrderService : IOrderService
 
     public static (int Count, decimal Total) SummarizePaidOrders(IEnumerable<Order> orders)
     {
-        var orderList = orders.Where(o => o.IsPaid == true).ToList();
-        int cnt = orderList.Count();
-        decimal sum = orderList.Sum(x=>x.Amount);
+        int cnt = 0;
+        decimal sum = 0;
+
+        foreach(var order in orders.Where(o=>o.IsPaid==true))
+        {
+            cnt += 1;
+            sum += order.Amount;
+        }
 
         return (cnt, sum);
     }
