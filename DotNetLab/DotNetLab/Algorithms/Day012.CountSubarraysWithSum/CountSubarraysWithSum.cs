@@ -15,10 +15,7 @@ public static class CountSubarraysWithSum
             pref += values[i];
             var value = pref - target;
 
-            if (prefCounts.TryGetValue(value, out var val))
-            {
-                cnt += prefCounts[value];
-            }
+            if (prefCounts.TryGetValue(value, out var val)) cnt += val;
             
             if (!prefCounts.TryGetValue(pref, out var prefCount))
             {

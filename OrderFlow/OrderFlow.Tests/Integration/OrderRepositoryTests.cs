@@ -15,12 +15,14 @@ public class OrderRepositoryTests : IAsyncLifetime
         .WithUsername("postgres")
         .WithPassword("postgres")
         .Build();
-    private ApplicationDbContext _dbContextWork = null!;
+    private ApplicationDbContext _dbContextWork1 = null!;
+    private ApplicationDbContext _dbContextWork2 = null!;
     private ApplicationDbContext _dbContextTest = null!;
 
     public async Task DisposeAsync()
     {
-        await _dbContextWork.DisposeAsync();
+        await _dbContextWork1.DisposeAsync();
+        await _dbContextWork2.DisposeAsync();
         await _dbContextTest.DisposeAsync();
         await _dbContainer.DisposeAsync();
     }
@@ -34,10 +36,11 @@ public class OrderRepositoryTests : IAsyncLifetime
             .UseNpgsql(_dbContainer.GetConnectionString())
             .Options;
 
-        _dbContextWork = new ApplicationDbContext(options);
+        _dbContextWork1 = new ApplicationDbContext(options);
+        _dbContextWork2 = new ApplicationDbContext(options);
         _dbContextTest = new ApplicationDbContext(options);
 
-        await _dbContextWork.Database.MigrateAsync();
+        await _dbContextWork1.Database.MigrateAsync();
     }
 
     [Fact]
@@ -61,8 +64,8 @@ public class OrderRepositoryTests : IAsyncLifetime
             StockQuantity = 0,
         };
 
-        await _dbContextWork.AddRangeAsync(item1, item2);
-        await _dbContextWork.SaveChangesAsync();
+        await _dbContextWork1.AddRangeAsync(item1, item2);
+        await _dbContextWork1.SaveChangesAsync();
 
         var oi1 = new OrderItemEntity
         {
@@ -84,7 +87,7 @@ public class OrderRepositoryTests : IAsyncLifetime
             OrderItems = {oi2, oi1}
         };
 
-        var repo = new OrderRepository(_dbContextWork);
+        var repo = new OrderRepository(_dbContextWork1);
 
         var ex = await Assert.ThrowsAsync<InsufficientStockException>(() => repo.CreateAsync(order));
 
@@ -95,5 +98,87 @@ public class OrderRepositoryTests : IAsyncLifetime
         Assert.Equal(0, await _dbContextTest.Items.Where(x => x.Id == item2.Id).Select(x => (int?)x.StockQuantity).FirstOrDefaultAsync() ?? -1);
         Assert.Equal(0, await _dbContextTest.Orders.CountAsync());
         Assert.Equal(0, await _dbContextTest.OrderItems.CountAsync());
+    }
+
+    [Fact]
+    public async Task CreateAsync_WhenTwoOrdersCompeteForLastUnit_OnlyOneSucceeds()
+    {
+        var item1 = new ItemEntity()
+        {
+            Id = Guid.Parse("00000000-0000-0000-0000-000000000001"),
+            Name = "Item 1",
+            Description = "First item",
+            Price = 100m,
+            StockQuantity = 1,
+        };
+
+        await _dbContextWork1.AddAsync(item1);
+
+        await _dbContextWork1.SaveChangesAsync();
+
+        var oi1 = new OrderItemEntity
+        {
+            ItemId = item1.Id,
+            Price = item1.Price,
+            Quantity = 1,
+        };
+
+        var oi2 = new OrderItemEntity
+        {
+            ItemId = item1.Id,
+            Price = item1.Price,
+            Quantity = 1,
+        };
+
+        var order1 = new OrderEntity()
+        {
+            Id = Guid.Parse("00000000-0000-0000-0000-000000000001"),
+            UserId = Guid.NewGuid(),
+            OrderItems = { oi1}
+        };
+
+        var order2 = new OrderEntity()
+        {
+            Id = Guid.Parse("00000000-0000-0000-0000-000000000002"),
+            UserId = Guid.NewGuid(),
+            OrderItems = { oi2 }
+        };
+
+        var repo1 = new OrderRepository(_dbContextWork1);
+        var repo2 = new OrderRepository(_dbContextWork2);
+
+        var task1 = TryReserveAsync(repo1, order1);
+        var task2 = TryReserveAsync(repo2, order2);
+
+        var result = await Task.WhenAll([task1, task2]);
+
+        var success = Assert.Single(result, x => x.OrderId != null && x.Error == null);
+        var failure = Assert.Single(result, x => x.OrderId == null && x.Error != null);
+
+        Assert.Equal(item1.Id, failure.Error.ItemId);
+
+        var itemRepo = new ItemRepository(_dbContextTest);
+        var itemTest = await itemRepo.GetByIdAsync(item1.Id);
+
+        Assert.Equal(0, itemTest.StockQuantity);
+
+        var repo3 = new OrderRepository(_dbContextTest);
+        var order = await repo3.GetByIdAsync(success.OrderId.Value);
+
+        Assert.Contains(success.OrderId.Value, new[] { order1.Id, order2.Id });
+    }
+
+    public async Task<(Guid? OrderId, InsufficientStockException? Error)> TryReserveAsync(OrderRepository repo, OrderEntity order)
+    {
+        try
+        {
+            var res = await repo.CreateAsync(order);
+
+            return (res, null);
+        }
+        catch(InsufficientStockException ex)
+        {
+            return (null, ex);
+        }
     }
 }
