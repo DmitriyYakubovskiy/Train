@@ -170,6 +170,9 @@ public class OrderRepositoryTests : IAsyncLifetime
         var orderFail = await repo3.GetByIdAsync(failedId);
 
         Assert.NotNull(orderSuccess);
+        Assert.Equal(1, orderSuccess.OrderItems.Count);
+        Assert.NotNull(orderSuccess.OrderItems.Where(x => x.ItemId == item1.Id).FirstOrDefault());
+        Assert.Equal(1, orderSuccess.OrderItems.Where(x => x.ItemId == item1.Id).FirstOrDefault().Quantity);
         Assert.Null(orderFail);
         Assert.Contains(success.OrderId.Value, new[] { order1.Id, order2.Id });
         Assert.Equal(OrderStatus.Reserved, orderSuccess.Status);
