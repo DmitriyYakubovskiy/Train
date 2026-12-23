@@ -2,6 +2,7 @@
 using Npgsql;
 using OrderFlow.DataAccess.Contexts;
 using OrderFlow.DataAccess.Entities;
+using OrderFlow.DataAccess.Enums;
 using OrderFlow.DataAccess.Exceptions;
 using OrderFlow.DataAccess.Repositories;
 using Testcontainers.PostgreSql;
@@ -162,10 +163,16 @@ public class OrderRepositoryTests : IAsyncLifetime
 
         Assert.Equal(0, itemTest.StockQuantity);
 
-        var repo3 = new OrderRepository(_dbContextTest);
-        var order = await repo3.GetByIdAsync(success.OrderId.Value);
+        var failedId = success.OrderId == order1.Id ? order2.Id : order1.Id;
 
+        var repo3 = new OrderRepository(_dbContextTest);
+        var orderSuccess = await repo3.GetByIdAsync(success.OrderId.Value);
+        var orderFail = await repo3.GetByIdAsync(failedId);
+
+        Assert.NotNull(orderSuccess);
+        Assert.Null(orderFail);
         Assert.Contains(success.OrderId.Value, new[] { order1.Id, order2.Id });
+        Assert.Equal(OrderStatus.Reserved, orderSuccess.Status);
     }
 
     public async Task<(Guid? OrderId, InsufficientStockException? Error)> TryReserveAsync(OrderRepository repo, OrderEntity order)
