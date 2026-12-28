@@ -1,4 +1,4 @@
-﻿namespace DotNetLab.Algorithms.Day004.LongestSubstring;
+﻿namespace DotNetLab.Algorithms;
 
 public class LongestSubstring
 {

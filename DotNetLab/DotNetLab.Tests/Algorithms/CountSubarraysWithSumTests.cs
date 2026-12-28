@@ -1,6 +1,6 @@
-﻿using DotNetLab.Algorithms.Day012.CountSubarraysWithSum;
+﻿using DotNetLab.Algorithms;
 
-namespace DotNetLab.Tests.Day012;
+namespace DotNetLab.Tests.Algorithms;
     
 public class CountSubarraysWithSumTests
 {

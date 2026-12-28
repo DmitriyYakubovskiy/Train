@@ -1,3 +1,3 @@
-﻿using DotNetLab.Algorithms.Day012.CountSubarraysWithSum;
+﻿using DotNetLab.Algorithms;
 
-Console.WriteLine(CountSubarraysWithSum.Execute([2, -1], 1));
+Console.WriteLine(LongestSubarrayWithSum.Execute([0,0,0 ], 0));

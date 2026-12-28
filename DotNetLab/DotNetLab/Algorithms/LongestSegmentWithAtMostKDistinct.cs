@@ -1,4 +1,4 @@
-﻿namespace DotNetLab.Algorithms.Day009.LongestSegmentWithAtMostKDistinct;
+﻿namespace DotNetLab.Algorithms;
 
 public static class LongestSegmentWithAtMostKDistinct
 {

@@ -1,7 +1,7 @@
-﻿using DotNetLab.Algorithms.Day009.LongestSegmentWithAtMostKDistinct;
+﻿using DotNetLab.Algorithms;
 using DotNetLab.Testing.Day005.Orders;
 
-namespace DotNetLab.Tests.Day009;
+namespace DotNetLab.Tests.Algorithms;
     
 public class LongestSegmentWithAtMostKDistinctTests
 {

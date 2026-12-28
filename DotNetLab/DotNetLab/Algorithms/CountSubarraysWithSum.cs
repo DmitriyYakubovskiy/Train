@@ -1,4 +1,4 @@
-﻿namespace DotNetLab.Algorithms.Day012.CountSubarraysWithSum;
+﻿namespace DotNetLab.Algorithms;
 
 public static class CountSubarraysWithSum
 {
