@@ -15,6 +15,7 @@ public class LongestSubarrayWithSumTests
     [InlineData(new int[] { 5, 1, 1, 1, 1, 1 }, 5, 5)]
     [InlineData(new int[] { 5, 1, 1, 1, 1, 1 }, 6, 2)]
     [InlineData(new int[] { 1 }, 1, 1)]
+    [InlineData(new int[] { 1, 1 }, 2, 2)]
 
     public void TestTask(int[] values, int k, int expected)
     {
