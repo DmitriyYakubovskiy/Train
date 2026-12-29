@@ -14,7 +14,7 @@ public class FakePaymentProvider : IPaymentProvider
         CountCalls += 1;
         if(!keys.TryGetValue(orderId, out var val))
         {
-            keys.Add(orderId, new Guid());
+            keys.Add(orderId, Guid.NewGuid());
             LastAddedPaymentId = keys[orderId];
             CountWriteOffs += 1;
             throw new TimeoutException();
