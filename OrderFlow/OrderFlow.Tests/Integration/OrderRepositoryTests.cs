@@ -178,7 +178,7 @@ public class OrderRepositoryTests : IAsyncLifetime
         Assert.Equal(OrderStatus.Reserved, orderSuccess.Status);
     }
 
-    public async Task<(Guid? OrderId, InsufficientStockException? Error)> TryReserveAsync(OrderRepository repo, OrderEntity order)
+    private async Task<(Guid? OrderId, InsufficientStockException? Error)> TryReserveAsync(OrderRepository repo, OrderEntity order)
     {
         try
         {
